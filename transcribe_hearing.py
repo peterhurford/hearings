@@ -1302,14 +1302,12 @@ def main():
         print(f"Using cached audio ({os.path.getsize(cached_audio) / (1024*1024):.1f} MB)")
         audio_path = cached_audio
     elif args.video:
-        # Check if the local file is already audio
-        ext = os.path.splitext(args.video)[1].lower()
-        if ext in (".mp3", ".wav", ".flac", ".ogg", ".m4a", ".aac"):
-            # Copy audio file to cache
+        # Only a real MP3 can be copied as-is: chunking stream-copies into .mp3
+        # files, so any other codec (m4a/aac, wav, ...) must be re-encoded.
+        if os.path.splitext(args.video)[1].lower() == ".mp3":
             shutil.copy2(args.video, cached_audio)
             audio_path = cached_audio
         else:
-            # Extract audio from video
             audio_path = extract_audio_from_video(args.video, cached_audio)
     else:
         video_id = args.youtube_id if args.youtube_id else video_id
